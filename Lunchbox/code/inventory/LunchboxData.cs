@@ -25,6 +25,7 @@ public class LunchboxData(string guid)
     private List<ItemSlotBagContent> _slots = []; //! Cached inventory slots of the player that has the lunchbox equipped. If empty then the box is not equipped.
     private ILunchbox? _lunchbox = null; //! Object type of the lunchbox we track.
     private readonly string _id = guid; //! ID of the tracked lunchbox.
+    public bool is_consuming { private get; set; } = false; //! Whether the player entity is currently consuming from the inventory of the lunchbox
 
     // Overrides
     public static bool operator !=(LunchboxData a, LunchboxData b)
@@ -141,5 +142,20 @@ public class LunchboxData(string guid)
         if (_lunchbox == null || _player_entity == null || _inventory == null || _slots.Count == 0) return;
 
         AutoEatUtility.OnThirstChanged(this);
+    }
+
+    /**
+     * \brief Returns whether consumption should be performed for the data stored.
+     */
+    public bool CanConsume()
+    {
+        var player = GetPlayerEntity();
+        // Shouldn't happen but just in case
+        if (player == null)
+        {
+            return false;
+        }
+
+        return !is_consuming;
     }
 }

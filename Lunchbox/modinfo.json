@@ -5,7 +5,7 @@
     "name": "Lunchbox",
     "authors": [ "azurempress" ],
     "description": "Adds various storage containers which automatically feeds the player when hungry.",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "dependencies": {
         "game": "1.23.0-pre.1"
     },

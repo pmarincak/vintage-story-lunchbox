@@ -15,13 +15,12 @@ public static class AutoEatUtility
     */
     public static void OnHungerChanged(LunchboxData data)
     {
-        var player = data.GetPlayerEntity();
-        // Shouldn't happen but just in case
-        if (player == null)
+        if (!data.CanConsume())
         {
             return;
         }
 
+        var player = data.GetPlayerEntity();
         ITreeAttribute hunger_tree = player.WatchedAttributes.GetTreeAttribute(LunchboxData.HUNGER_KEY);
         var current_old = hunger_tree.GetFloat("currentsaturation");
         if (current_old > (float)LunchboxModSystem.config.minimum_satiety)
@@ -32,7 +31,7 @@ public static class AutoEatUtility
         var edible_slot = FindFirstEdibleSlot(data);
         if (edible_slot != null)
         {
-            ConsumeItem(edible_slot, player);
+            ConsumeItem(edible_slot, player, data);
 
             var current_new = hunger_tree.GetFloat("currentsaturation");
             LunchboxModSystem.Log(player, "Saturation change from [" + current_old + "] to [" + current_new + "]");
@@ -45,13 +44,12 @@ public static class AutoEatUtility
      */
     public static void OnThirstChanged(LunchboxData data)
     {
-        var player = data.GetPlayerEntity();
-        // Shouldn't happen but just in case
-        if (player == null)
+        if (!data.CanConsume())
         {
             return;
         }
 
+        var player = data.GetPlayerEntity();
         ITreeAttribute thirst_tree = player.WatchedAttributes.GetTreeAttribute(LunchboxData.THIRST_KEY);
         if (thirst_tree == null)
         {
@@ -68,8 +66,8 @@ public static class AutoEatUtility
 
         if (drinkable_slot != null)
         {
-            ConsumeItem(drinkable_slot, player);
-
+            ConsumeItem(drinkable_slot, player, data);
+         
             var current_new = thirst_tree.GetFloat("currentThirst");
             LunchboxModSystem.Log(player, "Thirst change from [" + current_old + "] to [" + current_new + "]");
             LunchboxModSystem.Log(player, "Edible slot changed [" + drinkable_slot.BagIndex + "][" + drinkable_slot.SlotIndex + "][" + drinkable_slot.Itemstack?.ToString() + "]");
@@ -77,13 +75,26 @@ public static class AutoEatUtility
     }
 
     /**
-     * \brief Attempts to have the \p player consume the food item located in the \p slot.
+     * \brief Attempts to have the \p player consume the food item located in the \p slot from the lunchbox \p data.
      */
-    private static void ConsumeItem(ItemSlotBagContent? slot, EntityPlayer? player)
+    private static void ConsumeItem(ItemSlotBagContent? slot, EntityPlayer? player, LunchboxData data)
     {
         const float minimum_seconds = 2; // In order for eating to occur for meals they must have been munched on for at least 2 seconds. The lunchbox fakes this and does it instantly.
         var item = slot?.Itemstack?.Collectible;
+
+        // When interacting / consuming an item the stats will be modified for the player before the inventory amount :/
+        // If the minimum threshold for auto-consumption is higher than the value pulled from the inventory then we can end up in a loop where one item is "consumed" multiple times
+
+        /* KNOWN ISSUE: 
+         * Ideally we would consume all items possible from the first lunchbox found to meet the minimum threshold 
+         * but there is an edge case where the threshold is higher than the value pulled (ex. through commands)
+         * so the items will be consumed across all lunchboxes in order and be equally distributed.
+         * This cannot be fixed without the inventory issue fixed. We want the secondary lunchboxes that a player has equipped to be pulled from if the first is insufficient.
+         * This edge case is unlikely to occur naturally (i.e. needs commands, most people won't have multiple lunchboxes, etc.) but documented here until the other issue is fixed.
+        */
+        data.is_consuming = true;
         item?.OnHeldInteractStop(minimum_seconds, slot, player, null, null);
+        data.is_consuming = false;
     }
 
     /**
