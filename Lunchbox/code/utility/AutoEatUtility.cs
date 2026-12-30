@@ -82,6 +82,7 @@ public static class AutoEatUtility
         const float minimum_seconds = 2; // In order for eating to occur for meals they must have been munched on for at least 2 seconds. The lunchbox fakes this and does it instantly.
         var item = slot?.Itemstack?.Collectible;
 
+        // As of 1.23-pre.1 :
         // When interacting / consuming an item the stats will be modified for the player before the inventory amount :/
         // If the minimum threshold for auto-consumption is higher than the value pulled from the inventory then we can end up in a loop where one item is "consumed" multiple times
 
