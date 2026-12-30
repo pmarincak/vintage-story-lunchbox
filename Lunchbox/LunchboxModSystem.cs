@@ -37,7 +37,10 @@ public class LunchboxModSystem : ModSystem
      */
     private void TryToLoadConfig(ICoreAPI api)
     {
-        if (api.Side != EnumAppSide.Server)
+        // On singleplayer servers the DLL for server and client is the same while multiplayer is split between machines
+        // If we are loading singleplayer we want to make sure that we do not overwrite the config in memory
+        // If we are loading multiplayer then we want to make sure SOMETHING is loaded so that we don't have surprise crashes :)
+        if (api.Side != EnumAppSide.Server && config == null)
         {
             config = new Config();
             return;
