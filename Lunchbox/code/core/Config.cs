@@ -17,7 +17,7 @@ namespace Lunchbox.code.core
             var minimum_trigger = MAXIMUM_SATIETY * 0.01; // 1%
             var maximum_trigger = MAXIMUM_SATIETY * 0.9; // 90%
             minimum_satiety = Math.Clamp(minimum_satiety, minimum_trigger, maximum_trigger);
-            minimum_thirst = Math.Clamp(minimum_satiety, minimum_trigger, maximum_trigger);
+            minimum_thirst = Math.Clamp(minimum_thirst, minimum_trigger, maximum_trigger);
         }
     }
 }
